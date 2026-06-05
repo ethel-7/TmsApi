@@ -1,0 +1,12 @@
+@baseUrl = http://localhost:5132
+
+### Exercise 1 & 1B: Test anonymous request (should return 401 Unauthorized)
+GET {{baseUrl}}/api/assessments/results
+
+###
+
+### Test authenticated request (should return 200 OK with JSON)
+GET {{baseUrl}}/api/assessments/results
+X-Training-User: TestUser
+
+###
