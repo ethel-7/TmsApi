@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Mvc;
+
 // ==============================================================================
 // M4 Lab Session 1: Request Flow & Visibility
 // ==============================================================================
@@ -82,6 +84,20 @@ builder.Services.AddAuthentication("Training")
     .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, TrainingAuthHandler>("Training", null);
 builder.Services.AddAuthorization();
 
+builder.Services.AddSingleton<EnrollmentWorker>();
+builder.Services.AddScoped<IEnrollmentService, EnrollmentService>();
+
+builder.Services.AddOptions<PaymentOptions>()
+    .BindConfiguration("Payments")
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+
+builder.Host.UseDefaultServiceProvider(options =>
+{
+    options.ValidateScopes = true;
+    options.ValidateOnBuild = true;
+});
+
 var app = builder.Build();
 
 // Register RequestLoggingMiddleware first (outer wrapper)
@@ -109,5 +125,30 @@ app.MapGet("/api/assessments/results", () => Results.Ok(new
     studentId = "S-001",
     letterGrade = "A"
 })).RequireAuthorization();
+
+// Exercise 2: Smoke-test route for captive dependency testing
+app.MapGet("/api/enrollments/worker-smoke", ([FromServices] EnrollmentWorker worker) =>
+{
+    worker.ProcessBatch();
+    return Results.Ok("processed");
+});
+
+app.MapPost("/api/enrollments", async ([FromServices] IEnrollmentService service, string studentId, string courseCode) =>
+{
+    var result = await service.EnrollAsync(studentId, courseCode);
+    return Results.Ok(result);
+});
+
+app.MapGet("/api/enrollments/{id}", async ([FromServices] IEnrollmentService service, string id) =>
+{
+    var result = await service.GetByIdAsync(id);
+    return result is not null ? Results.Ok(result) : Results.NotFound();
+});
+
+app.MapDelete("/api/enrollments/{id}", async ([FromServices] IEnrollmentService service, string id) =>
+{
+    var removed = await service.DeleteAsync(id);
+    return removed ? Results.NoContent() : Results.NotFound();
+});
 
 app.Run();

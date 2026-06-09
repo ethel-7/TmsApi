@@ -10,3 +10,42 @@ GET {{baseUrl}}/api/assessments/results
 X-Training-User: TestUser
 
 ###
+
+### Exercise 2: Test worker-smoke endpoint (should return 200 OK with "processed")
+GET {{baseUrl}}/api/enrollments/worker-smoke
+
+###
+
+### Exercise 4: Structured Logging Tests
+
+### Test 1: First enrollment (should log [Information] "Enrolled...")
+POST {{baseUrl}}/api/enrollments?studentId=S-001&courseCode=CS-101
+
+###
+
+### Test 2: Duplicate enrollment (should log [Warning] "Duplicate enrollment attempt...")
+POST {{baseUrl}}/api/enrollments?studentId=S-001&courseCode=CS-101
+
+###
+
+### Test 3: Get existing enrollment (no warning expected)
+GET {{baseUrl}}/api/enrollments/{id}
+# Replace {id} with actual ID from Test 1 response
+
+###
+
+### Test 4: Get non-existent enrollment (should log [Warning] "Enrollment ... not found")
+GET {{baseUrl}}/api/enrollments/notfound123
+
+###
+
+### Test 5: Delete existing enrollment (should log [Information] "Deleted enrollment...")
+DELETE {{baseUrl}}/api/enrollments/{id}
+# Replace {id} with actual ID from Test 1 response
+
+###
+
+### Test 6: Delete non-existent enrollment (should log [Warning] "Delete failed enrollment ... not found")
+DELETE {{baseUrl}}/api/enrollments/notfound456
+
+###
